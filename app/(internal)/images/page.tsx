@@ -4,6 +4,11 @@ import { SKINS } from "@/lib/skins";
 import { BucketImagePanel } from "@/components/BucketImagePanel";
 
 export default function ImagesPage() {
+  // Vercel sets this automatically in every deployed environment (production
+  // and preview) but not on your local machine — so this banner only shows
+  // up where the limitation actually applies.
+  const isDeployed = process.env.VERCEL === "1";
+
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12 sm:py-16">
       <div className="mx-auto max-w-5xl">
@@ -14,6 +19,18 @@ export default function ImagesPage() {
           businesses in the same category get variety if you upload more than one. Categories with no
           images yet fall back to the placeholder gradient design.
         </p>
+
+        {isDeployed && (
+          <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+            <p className="font-semibold">Uploads and removals don&apos;t save here yet</p>
+            <p className="mt-1">
+              This is the live site, and it can&apos;t write new files to itself. For now, manage images on
+              your local machine instead (<code className="rounded bg-amber-100 px-1">localhost:3000/images</code>
+              via <code className="rounded bg-amber-100 px-1">start.bat</code>), then commit and push to
+              GitHub — the images you change locally will appear here after the next deploy.
+            </p>
+          </div>
+        )}
 
         <div className="mt-8 space-y-3">
           {SKIN_BUCKETS.map((bucket) => {

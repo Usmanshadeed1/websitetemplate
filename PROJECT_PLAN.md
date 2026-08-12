@@ -1,14 +1,25 @@
 # Demo-Site Generator for No-Website GBP Leads
 
-Status: **Phases 0–4 built and verified (2026-08-12).** The tool works end to end: upload a CSV at `/admin`, get back a CSV with a `preview_link` column, links open real pages at `/site/[slug]`.
+Status: **Live on Vercel, code on GitHub.** The tool works end to end: upload a CSV at `/admin`, get back a CSV with a `preview_link` column, links open real pages at `/site/[slug]`. Lead data lives in a real Postgres database (Neon), shared between your local machine and the live site — a lead imported either place shows up in both.
+
+## ⚠️ Current limitation: managing images on the live site
+**Image uploads/removals only work when running locally right now** (`localhost:3000/images`). On the live Vercel site, clicking "Add images" or "Remove" in the Image Manager will not actually save/delete anything — Vercel's servers don't allow writing to disk the way your own PC does.
+
+**Until this is fixed (Blob storage — in progress):**
+1. Manage images locally: run `start.bat`, go to `localhost:3000/images`, upload/remove there
+2. Commit and push to GitHub (`git add`, `git commit`, `git push`)
+3. Vercel auto-redeploys, and the images you changed locally now appear live
+
+This is exactly how construction's current photos got onto the live site. Once Blob storage is wired up, you'll be able to manage images directly on the live site too, no git steps needed.
 
 ## Known gaps / what's next
+- **Image management on the live site** — see the limitation above. Blob storage setup is in progress (Postgres for lead data is already done).
 - **All 7 categories now have their own bespoke template** (each in its own file under `components/templates/`): construction, home-services, retail, food-hospitality, professional-services, beauty-wellness, and generic (the catch-all fallback). The old shared placeholder template has been fully retired.
 - Forms on preview pages (booking/consultation/reservation/newsletter/contact — wording varies per category) are **visual only**, not wired to send anywhere — there's no backend in this build to receive them.
 - The "claim this site" banner was built in Phase 3 and later **removed entirely** at your request — preview pages end at the footer, nothing else.
-- Photos: use the **Image Manager** (`/images`) to upload real photos per category/shape. Construction has your own uploaded photos; the other 6 categories currently have none uploaded, so they render the clean abstract gradient/pattern fallback until you add some. Auto-sourcing random stock photos was tried once and abandoned — quality was too unreliable (irrelevant/watermarked/cartoon results), so this tool no longer does that.
+- Photos: Construction has your own uploaded photos; the other 6 categories currently have none uploaded, so they render the clean abstract gradient/pattern fallback until you add some. Auto-sourcing random stock photos was tried once and abandoned — quality was too unreliable (irrelevant/watermarked/cartoon results), so this tool no longer does that.
 - The admin CSV-import flow (`/admin`) lets you review and override each lead's auto-detected template category before downloading.
-- Still local-only — deploying publicly (Vercel + swapping local storage for Vercel's built-in storage) is Phase 5, not started, only happens when you say so.
+- Lead data: Postgres (Neon), connected via `POSTGRES_URL`. Table created once via `npm run init-db`. Same database for local dev and the live site.
 
 ## What this is
 A simple local tool: you upload a CSV of Google Business Profile leads (leads with no website), it generates a nice sample-website preview page + a shareable link for each one, and gives you back the same CSV with a new `preview_link` column added. Sending emails/texts is handled by your other tool — not built here.
