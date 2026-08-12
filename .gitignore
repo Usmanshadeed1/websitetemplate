@@ -1,0 +1,8 @@
+node_modules
+.next
+*.tsbuildinfo
+
+# Real scraped lead data (business names, phones, addresses) — never publish
+# real business contact info to a public repo. Local-only.
+/data/
+*.csv
