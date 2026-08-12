@@ -20,7 +20,7 @@ function isBlank(value: string | undefined): boolean {
   return !value || value.trim() === "";
 }
 
-export function importLeadsFromCsv(csvText: string, baseUrl: string): ImportResult {
+export async function importLeadsFromCsv(csvText: string, baseUrl: string): Promise<ImportResult> {
   const parsed = Papa.parse<CsvRow>(csvText, {
     header: true,
     skipEmptyLines: true,
@@ -31,26 +31,31 @@ export function importLeadsFromCsv(csvText: string, baseUrl: string): ImportResu
   let alreadyImported = 0;
   let eligibleRows = 0;
   const leads: GeneratedLead[] = [];
+  const outputRows: Record<string, string>[] = [];
 
-  const outputRows = rows.map((row, index) => {
+  // Sequential (not Promise.all) — keeps this gentle on the database's
+  // connection pool, which matters more than raw speed for a batch import.
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
     const website = row["website"];
-    const previewLinkColumn = { preview_link: "" };
 
     if (!isBlank(website)) {
       // Already has a website — not a target, leave preview_link blank.
-      return { ...row, ...previewLinkColumn };
+      outputRows.push({ ...row, preview_link: "" });
+      continue;
     }
 
     eligibleRows += 1;
 
     const placeId = row["place_id"]?.trim() || `row-${index}-${row["title"] ?? "unknown"}`;
-    const existing = getLeadByPlaceId(placeId);
+    const existing = await getLeadByPlaceId(placeId);
 
     if (existing) {
       alreadyImported += 1;
       const link = `${baseUrl}/site/${existing.slug}`;
       leads.push({ placeId, slug: existing.slug, title: existing.title, bucket: existing.bucket, link });
-      return { ...row, preview_link: link };
+      outputRows.push({ ...row, preview_link: link });
+      continue;
     }
 
     const title = row["title"]?.trim() || "Business";
@@ -76,13 +81,13 @@ export function importLeadsFromCsv(csvText: string, baseUrl: string): ImportResu
       createdAt: new Date().toISOString(),
     };
 
-    upsertLead(lead);
+    await upsertLead(lead);
     newlyAdded += 1;
 
     const link = `${baseUrl}/site/${lead.slug}`;
     leads.push({ placeId, slug: lead.slug, title: lead.title, bucket: lead.bucket, link });
-    return { ...row, preview_link: link };
-  });
+    outputRows.push({ ...row, preview_link: link });
+  }
 
   const outputCsv = Papa.unparse(outputRows);
 

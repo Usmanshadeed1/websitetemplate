@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
-  const lead = updateLeadBucket(placeId, bucket as SkinBucket);
+  const lead = await updateLeadBucket(placeId, bucket as SkinBucket);
   if (!lead) return NextResponse.json({ ok: false, error: "Lead not found." }, { status: 404 });
 
   return NextResponse.json({ ok: true, lead });

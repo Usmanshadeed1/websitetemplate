@@ -6,3 +6,7 @@ node_modules
 # real business contact info to a public repo. Local-only.
 /data/
 *.csv
+
+# Secrets — database connection strings, API tokens. Never commit these.
+.env
+.env*.local

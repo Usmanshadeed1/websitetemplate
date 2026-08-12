@@ -2,8 +2,9 @@ import Link from "next/link";
 import { listLeads } from "@/lib/store";
 import { SKINS } from "@/lib/skins";
 
-export default function Home() {
-  const leads = listLeads().slice().reverse().slice(0, 8);
+export default async function Home() {
+  const allLeads = await listLeads();
+  const leads = allLeads.slice().reverse().slice(0, 8);
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-14 sm:py-20">
