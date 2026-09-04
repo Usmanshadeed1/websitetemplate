@@ -191,7 +191,7 @@ export function ConstructionTemplate({ lead }: { lead: PreviewLeadData }) {
           {/* Photo — first on mobile so the page opens on an image. A soft
               bottom feather blends it into the navy panel below instead of a
               hard cut; desktop's clean vertical seam is untouched. */}
-          <div className="animate-fade-in relative order-first aspect-[4/3] w-full overflow-hidden sm:aspect-[2/1] lg:order-last lg:aspect-auto lg:min-h-[660px]">
+          <div className="animate-fade-in relative order-last aspect-[4/3] w-full overflow-hidden sm:aspect-[2/1] lg:aspect-auto lg:min-h-[660px]">
             <KenBurnsBackground
               images={heroImages}
               fallback={
@@ -200,9 +200,13 @@ export function ConstructionTemplate({ lead }: { lead: PreviewLeadData }) {
                 </div>
               }
             />
+            {/* Feathers the seam where the photo meets the navy panel above
+                it on mobile/tablet — top edge now, since the photo sits below
+                the copy in that layout. Desktop's clean vertical cut is
+                untouched (lg:hidden). */}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:hidden"
-              style={{ background: "linear-gradient(0deg, var(--ink) 0%, rgba(11,31,77,0.55) 45%, transparent 100%)" }}
+              className="pointer-events-none absolute inset-x-0 top-0 h-24 lg:hidden"
+              style={{ background: "linear-gradient(180deg, var(--ink) 0%, rgba(11,31,77,0.5) 50%, transparent 100%)" }}
               aria-hidden
             />
           </div>
