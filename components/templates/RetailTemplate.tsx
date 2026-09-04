@@ -49,7 +49,7 @@ export function RetailTemplate({ lead }: { lead: PreviewLeadData }) {
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden"
+      className="min-h-screen overflow-x-clip"
       style={
         {
           "--ink": skin.ink,

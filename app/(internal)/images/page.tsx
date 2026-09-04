@@ -1,7 +1,10 @@
 import { SKIN_BUCKETS } from "@/lib/categories";
 import { IMAGE_SHAPES, listBucketShapeImages } from "@/lib/images";
+import { listNamedSlotImages } from "@/lib/namedSlots";
+import { NAMED_SLOT_GROUPS } from "@/lib/namedSlotGroups";
 import { SKINS } from "@/lib/skins";
 import { BucketImagePanel } from "@/components/BucketImagePanel";
+import { NamedSlotPanel } from "@/components/NamedSlotPanel";
 
 export default function ImagesPage() {
   // Vercel sets this automatically in every deployed environment (production
@@ -39,6 +42,11 @@ export default function ImagesPage() {
             ) as Record<(typeof IMAGE_SHAPES)[number], string[]>;
             const total = Object.values(images).reduce((sum, arr) => sum + arr.length, 0);
 
+            const namedGroup = NAMED_SLOT_GROUPS[bucket];
+            const namedImages = namedGroup
+              ? listNamedSlotImages(bucket, namedGroup.group, namedGroup.slots.map((s) => s.key))
+              : null;
+
             return (
               <details key={bucket} className="group rounded-xl border border-slate-200 bg-white open:shadow-sm" open={bucket === "construction"}>
                 <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4">
@@ -49,7 +57,16 @@ export default function ImagesPage() {
                   </div>
                   <span className="text-slate-400 transition-transform group-open:rotate-180">⌄</span>
                 </summary>
-                <div className="border-t border-slate-100 px-5 py-5">
+                <div className="space-y-5 border-t border-slate-100 px-5 py-5">
+                  {namedGroup && namedImages && (
+                    <NamedSlotPanel
+                      bucket={bucket}
+                      group={namedGroup.group}
+                      groupLabel={namedGroup.groupLabel}
+                      slots={namedGroup.slots}
+                      images={namedImages}
+                    />
+                  )}
                   <BucketImagePanel bucket={bucket} images={images} />
                 </div>
               </details>

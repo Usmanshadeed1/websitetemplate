@@ -42,6 +42,61 @@ export function Reveal({ children, className = "" }: { children: React.ReactNode
   );
 }
 
+/**
+ * Same idea as Reveal, but staggers each child so a grid of cards animates in
+ * one after another rather than as a single block. `index` sets the position
+ * in the sequence.
+ */
+export function RevealItem({
+  children,
+  index = 0,
+  step = 90,
+  className = "",
+}: {
+  children: React.ReactNode;
+  index?: number;
+  /** ms between each item */
+  step?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(24px)",
+        transition: `opacity 0.65s cubic-bezier(0.22,1,0.36,1) ${index * step}ms, transform 0.65s cubic-bezier(0.22,1,0.36,1) ${index * step}ms`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Subtle scroll-linked drift on one element — the page's one deliberate motion moment. */
 export function Parallax({
   children,
