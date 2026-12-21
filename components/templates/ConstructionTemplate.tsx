@@ -187,17 +187,17 @@ export function ConstructionTemplate({ lead }: { lead: PreviewLeadData }) {
         <div className={`${wrap} absolute inset-x-0 bottom-0 pb-14 lg:pb-[72px]`}>
           <p
             className="c-rise font-ui text-[15px] font-medium"
-            style={{ color: C.brassLight, animationDelay: "1.1s", textShadow: "0 1px 12px rgba(0,0,0,0.6)" }}
+            style={{ color: C.brassLight, animationDelay: "0.15s", textShadow: "0 1px 12px rgba(0,0,0,0.6)" }}
           >
             {category} in {area}
           </p>
           <h1
             className="c-rise font-wide mt-5 max-w-[1000px] text-[40px] font-medium leading-[1.04] tracking-[-0.01em] sm:text-[56px] lg:text-[76px] lg:leading-[1.02]"
-            style={{ animationDelay: "1.3s" }}
+            style={{ animationDelay: "0.3s" }}
           >
             Kitchens, additions and whole homes, built to last for decades.
           </h1>
-          <div className="c-rise mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-10" style={{ animationDelay: "1.6s" }}>
+          <div className="c-rise mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 lg:mt-10" style={{ animationDelay: "0.5s" }}>
             <a href="#contact" className={primaryBtn} style={{ backgroundColor: C.brass, color: C.basalt }}>
               Request an estimate
             </a>

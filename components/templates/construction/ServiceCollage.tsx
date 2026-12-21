@@ -32,11 +32,17 @@ export function ServiceCollage({ services }: { services: CollageService[] }) {
   const [visible, setVisible] = useState(false);
   const [reduce, setReduce] = useState(false);
   const [cycle, setCycle] = useState(0); // bumps to restart the timer after a manual pick
+  // Nothing shows until the section first scrolls into view, so the first
+  // collage wipes in in front of the visitor instead of sitting there already.
+  const [entered, setEntered] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduce(mq.matches);
+    const update = () => {
+      setReduce(mq.matches);
+      if (mq.matches) setEntered(true);
+    };
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -45,12 +51,18 @@ export function ServiceCollage({ services }: { services: CollageService[] }) {
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+        if (entry.isIntersecting) setEntered(true);
+      },
+      { threshold: 0.3 }
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  const playing = visible && !paused && !reduce;
+  const playing = entered && visible && !paused && !reduce;
 
   useEffect(() => {
     if (!playing) return;
@@ -113,7 +125,7 @@ export function ServiceCollage({ services }: { services: CollageService[] }) {
           {/* Collage — first on phones */}
           <div className="relative order-first h-[380px] lg:order-last lg:h-[640px]">
             {services.map((s, i) => {
-              const on = i === active;
+              const on = entered && i === active;
               return (
                 <div key={s.title} className="pointer-events-none absolute inset-0" style={{ zIndex: on ? 3 : 1 }} aria-hidden={!on}>
                   {LAYERS.map((layer, li) => {
@@ -163,7 +175,7 @@ export function ServiceCollage({ services }: { services: CollageService[] }) {
           <div>
             <div className="grid">
               {services.map((s, i) => {
-                const on = i === active;
+                const on = entered && i === active;
                 return (
                   <div
                     key={s.title}
