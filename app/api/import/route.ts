@@ -26,7 +26,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<ImportActionR
   const baseUrl = `${proto}://${host}`;
 
   try {
-    const result = await importLeadsFromCsv(text, baseUrl);
+    const result = await importLeadsFromCsv(text, baseUrl, file.name);
     return NextResponse.json({ ok: true, fileName: file.name, ...result });
   } catch {
     return NextResponse.json({

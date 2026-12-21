@@ -2,6 +2,10 @@ import Link from "next/link";
 import { listLeads } from "@/lib/store";
 import { SKINS } from "@/lib/skins";
 
+// Read the database on every visit so "Recently generated" reflects new
+// uploads and deleted batches (otherwise it is frozen at build time).
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const allLeads = await listLeads();
   const leads = allLeads.slice().reverse().slice(0, 8);

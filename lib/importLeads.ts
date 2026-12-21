@@ -20,7 +20,10 @@ function isBlank(value: string | undefined): boolean {
   return !value || value.trim() === "";
 }
 
-export async function importLeadsFromCsv(csvText: string, baseUrl: string): Promise<ImportResult> {
+// Every lead created by one call belongs to the same batch, so a whole upload
+// can be found and deleted together later (see /batches).
+export async function importLeadsFromCsv(csvText: string, baseUrl: string, batchName: string | null = null): Promise<ImportResult> {
+  const batchId = crypto.randomUUID();
   const parsed = Papa.parse<CsvRow>(csvText, {
     header: true,
     skipEmptyLines: true,
@@ -79,6 +82,8 @@ export async function importLeadsFromCsv(csvText: string, baseUrl: string): Prom
         ? row["photos"].split("|").map((p) => p.trim()).filter(Boolean)
         : [],
       createdAt: new Date().toISOString(),
+      batchId,
+      batchName,
     };
 
     await upsertLead(lead);

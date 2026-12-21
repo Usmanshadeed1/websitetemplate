@@ -23,6 +23,10 @@ async function main() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `;
+  // Added later: which CSV upload each lead came from (see /batches).
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS batch_id TEXT`;
+  await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS batch_name TEXT`;
+  await sql`CREATE INDEX IF NOT EXISTS leads_batch_id_idx ON leads (batch_id)`;
   console.log("Table 'leads' is ready.");
 }
 

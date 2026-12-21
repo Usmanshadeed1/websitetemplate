@@ -25,7 +25,7 @@ async function main() {
   const csvText = fs.readFileSync(inputPath, "utf-8");
   const baseUrl = process.env.PREVIEW_BASE_URL || "http://localhost:3000";
 
-  const result = await importLeadsFromCsv(csvText, baseUrl);
+  const result = await importLeadsFromCsv(csvText, baseUrl, path.basename(inputPath));
 
   const parsedName = path.parse(inputPath);
   const outputPath = path.join(parsedName.dir, `${parsedName.name}_with_links.csv`);
