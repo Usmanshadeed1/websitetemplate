@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { spaceGrotesk, fraunces, inter } from "./fonts";
+import { spaceGrotesk, fraunces, inter, archivo, newsreader } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${fraunces.variable} ${inter.variable}`}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${fraunces.variable} ${inter.variable} ${archivo.variable} ${newsreader.variable}`}>
       <body className="antialiased bg-white text-slate-900">{children}</body>
     </html>
   );
