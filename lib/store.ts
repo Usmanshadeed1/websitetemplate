@@ -131,3 +131,9 @@ export async function deleteBatch(batchId: string): Promise<number> {
       : await sql`DELETE FROM leads WHERE batch_id = ${batchId} RETURNING slug`;
   return rows.length;
 }
+
+/** Permanently delete one lead. Its link stops working immediately. Returns whether a row was deleted. */
+export async function deleteLead(slug: string): Promise<boolean> {
+  const rows = await sql`DELETE FROM leads WHERE slug = ${slug} RETURNING slug`;
+  return rows.length > 0;
+}

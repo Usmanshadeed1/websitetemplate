@@ -20,6 +20,27 @@ export function BatchList({ batches }: { batches: Batch[] }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  async function onDeleteLead(lead: { slug: string; title: string }) {
+    const ok = window.confirm(`Delete the link for "${lead.title}"?\n\nIt will stop working. This cannot be undone.`);
+    if (!ok) return;
+
+    setDeletingId(lead.slug);
+    setError(null);
+    try {
+      const res = await fetch("/api/leads", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: lead.slug }),
+      }).then((r) => r.json());
+      if (!res.ok) throw new Error(res.error);
+      router.refresh();
+    } catch {
+      setError(`Couldn't delete "${lead.title}". Please try again.`);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function onDelete(batch: Batch) {
     const count = batch.leads.length;
     const ok = window.confirm(
@@ -90,13 +111,25 @@ export function BatchList({ batches }: { batches: Batch[] }) {
                   {batch.leads.map((lead) => (
                     <li key={lead.slug} className="flex items-center justify-between gap-4 py-2">
                       <span className="truncate text-sm text-slate-800">{lead.title}</span>
-                      <Link
-                        href={`/site/${lead.slug}`}
-                        target="_blank"
-                        className="shrink-0 text-sm font-medium text-blue-600 hover:underline"
-                      >
-                        View →
-                      </Link>
+                      <span className="flex shrink-0 items-center gap-3">
+                        <Link
+                          href={`/site/${lead.slug}`}
+                          target="_blank"
+                          className="text-sm font-medium text-blue-600 hover:underline"
+                        >
+                          View →
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteLead(lead)}
+                          disabled={deletingId !== null}
+                          title={`Delete the link for ${lead.title}`}
+                          aria-label={`Delete the link for ${lead.title}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-base leading-none text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        >
+                          {deletingId === lead.slug ? "…" : "✕"}
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ul>
