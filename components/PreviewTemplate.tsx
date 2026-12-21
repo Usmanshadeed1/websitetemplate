@@ -6,13 +6,14 @@ import { FoodHospitalityTemplate } from "./templates/FoodHospitalityTemplate";
 import { ProfessionalServicesTemplate } from "./templates/ProfessionalServicesTemplate";
 import { BeautyWellnessTemplate } from "./templates/BeautyWellnessTemplate";
 import { GenericTemplate } from "./templates/GenericTemplate";
+import { SampleNotice } from "./SampleNotice";
 
 export type { PreviewLeadData } from "@/lib/leadTypes";
 
 // Routes each business to its bespoke template. All 7 buckets now have one —
 // GenericTemplate also serves as the ultimate fallback for any unexpected
 // bucket value.
-export function PreviewTemplate({ lead }: { lead: PreviewLeadData }) {
+function TemplateForBucket({ lead }: { lead: PreviewLeadData }) {
   if (lead.bucket === "construction") {
     return <ConstructionTemplate lead={lead} />;
   }
@@ -32,4 +33,15 @@ export function PreviewTemplate({ lead }: { lead: PreviewLeadData }) {
     return <BeautyWellnessTemplate lead={lead} />;
   }
   return <GenericTemplate lead={lead} />;
+}
+
+// Every preview site — every template, old links and new — ends with the
+// "sample only" notice.
+export function PreviewTemplate({ lead }: { lead: PreviewLeadData }) {
+  return (
+    <>
+      <TemplateForBucket lead={lead} />
+      <SampleNotice businessName={lead.title} />
+    </>
+  );
 }
